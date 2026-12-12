@@ -4,6 +4,8 @@ package config
 import (
 	"errors"
 	"time"
+
+	"github.com/ChalchiRicardoSanchez/chalchi-tools/internal/network"
 )
 
 var (
@@ -25,7 +27,10 @@ type Config struct {
 		DryRun              bool `yaml:"dry_run"`
 		RequireConfirmation bool `yaml:"require_confirmation"`
 	}
-	Network       struct{ Timeout time.Duration }
+	Network struct {
+		Timeout          time.Duration
+		PublicIPProvider string `yaml:"public_ip_provider"`
+	}
 	Logging       struct{ Level string }
 	SystemCleanup struct {
 		ThresholdGiB                  int      `yaml:"threshold_gib"`
@@ -56,6 +61,7 @@ func Defaults() Config {
 	c.Copy.MaxConsecutiveErrors = 3
 	c.Copy.Checksum = "sha256"
 	c.Network.Timeout = 5 * time.Second
+	c.Network.PublicIPProvider = network.DualProvider
 	c.Cleanup.DryRun = true
 	c.Cleanup.RequireConfirmation = true
 	s := &c.SystemCleanup

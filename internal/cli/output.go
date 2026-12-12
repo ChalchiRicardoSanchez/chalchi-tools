@@ -22,6 +22,8 @@ func (in invocation) writeResult(out io.Writer) error {
 	result := response{Schema: 1, Status: "ok"}
 	var text string
 	switch in.action {
+	case "network.ip", "network.interfaces":
+		return in.writeNetwork(out)
 	case "version":
 		result.Version = version
 		text = "chalchi " + version
@@ -30,6 +32,9 @@ func (in invocation) writeResult(out io.Writer) error {
 		text = fmt.Sprintf(i18n.Message(in.lang, "valid"), in.lang, in.level)
 	default:
 		text = i18n.Message(in.lang, "help")
+		if in.networkHelp {
+			text = i18n.Message(in.lang, "network_help")
+		}
 	}
 	var err error
 	if in.json && in.action != "help" {

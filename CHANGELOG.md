@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased · v0.1.0
+## Unreleased · v0.2.0
+
+- Add offline network inventory, per-family default routes on macOS and explicit HTTPS public IP lookup with bilingual output and partial results.
+- Extend schema 1 with an optional allowlisted provider. Keep the five-second timeout.
+
+## v0.1.0 · 2026-12-12
 
 - Add read-only help, version and strict configuration validation with English and Spanish messages, JSON, safe diagnostics and distinct interrupt and termination statuses.
 - Establish isolated tests and pinned CI checks. Record the approved MIT license, architecture and deferred decisions. Preserve all historical scripts.

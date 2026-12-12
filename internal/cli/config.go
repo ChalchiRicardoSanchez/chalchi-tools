@@ -9,7 +9,7 @@ import (
 	"github.com/ChalchiRicardoSanchez/chalchi-tools/internal/config"
 )
 
-func (in *invocation) validate(ctx context.Context, cmd *cobra.Command) error {
+func (in *invocation) load(ctx context.Context, cmd *cobra.Command) (config.Config, error) {
 	opts := config.Options{Path: in.path}
 	if cmd.Flags().Changed("lang") {
 		opts.Language = &in.lang
@@ -27,5 +27,5 @@ func (in *invocation) validate(ctx context.Context, cmd *cobra.Command) error {
 		}
 	}
 	in.level = settings.Logging.Level
-	return err
+	return settings, err
 }

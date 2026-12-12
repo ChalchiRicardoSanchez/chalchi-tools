@@ -1,10 +1,10 @@
 # Deferred owner decisions
 
-The current authorization covers documentation and the read-only v0.1.0 foundation. Each later milestone needs separate acceptance. No destructive capability is authorized by a configuration key.
+Phase 1 was accepted. Phase 2 implementation is authorized and awaits independent security review and owner acceptance. Each later milestone needs separate acceptance. No destructive capability is authorized by a configuration key.
 
 | Milestone | Decision still needed |
 | --- | --- |
-| Network | HTTPS provider list, privacy disclosure and proxy policy |
+| Network | Independent review and owner validation of the approved ipify and proxy policies |
 | Safe Copy | Metadata and empty directories, manifest storage and retention, supported filesystems, driver evidence and measured pacing default |
 | .NET | Eligible project outputs, exclusions, active-build evidence and authorization for removal |
 | System cleanup | Approval per operation, including SDK, AVD, Flutter cache and Docker volume changes, settings import and history |

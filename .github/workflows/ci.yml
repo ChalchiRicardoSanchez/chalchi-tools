@@ -45,6 +45,7 @@ jobs:
           go test ./...
           go test -race ./...
           go test ./internal/config -run '^$' -fuzz '^FuzzConfig$' -fuzztime=10s -parallel=2
+          go test ./internal/network -run '^$' -fuzz '^FuzzPublicIP$' -fuzztime=10s -parallel=2
       - name: Scan reachable vulnerabilities
         run: |
           go install golang.org/x/vuln/cmd/govulncheck@v1.11.0

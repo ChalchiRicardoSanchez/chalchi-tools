@@ -114,3 +114,26 @@ func FuzzConfig(f *testing.F) {
 		}
 	})
 }
+
+func TestNetworkSettings(t *testing.T) {
+	isolate(t)
+	t.Setenv("CHALCHI_NETWORK_TIMEOUT", "1ns")
+	t.Setenv("CHALCHI_NETWORK_PUBLIC_IP_PROVIDER", "https://untrusted.invalid")
+	fixture(t, "old.yaml", "version: 1\nnetwork: {timeout: 7s}")
+	c, err := Load(t.Context(), Options{Path: "old.yaml"})
+	if err != nil || c.Network.Timeout != 7*time.Second || c.Network.PublicIPProvider != "https://api64.ipify.org" {
+		t.Fatal("old configuration incompatible")
+	}
+	for _, url := range []string{"https://api.ipify.org", "https://api6.ipify.org", "https://api64.ipify.org"} {
+		c, err := decode([]byte("version: 1\nnetwork: {public_ip_provider: '" + url + "'}"))
+		if err != nil || c.validate() != nil || c.Network.PublicIPProvider != url || c.Network.Timeout != 5*time.Second {
+			t.Fatal("provider rejected")
+		}
+	}
+	for _, url := range []string{"", "http://api.ipify.org", "https://user:pass@api.ipify.org", "https://api.ipify.org:443", "https://api.ipify.org/", "https://api.ipify.org/a", "https://api.ipify.org?format=json", "https://api.ipify.org#", "https://api.ipify.org.evil.invalid", "https://API.ipify.org", " https://api.ipify.org"} {
+		c, err := decode([]byte("version: 1\nnetwork: {public_ip_provider: '" + url + "'}"))
+		if err != nil || c.validate() != ErrInvalid {
+			t.Errorf("allowlist failed for %q", url)
+		}
+	}
+}

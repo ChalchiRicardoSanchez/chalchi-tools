@@ -5,6 +5,7 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/ChalchiRicardoSanchez/chalchi-tools/internal/network"
 	"go.yaml.in/yaml/v4"
 	"go.yaml.in/yaml/v4/plugin/loaderlimits"
 )
@@ -78,7 +79,7 @@ func allowed(n *yaml.Node, field string) bool {
 }
 
 func (c Config) validate() error {
-	if !ValidLanguage(c.General.Language) || !ValidLevel(c.Logging.Level) || c.Network.Timeout <= 0 {
+	if !ValidLanguage(c.General.Language) || !ValidLevel(c.Logging.Level) || c.Network.Timeout <= 0 || !network.ValidProvider(c.Network.PublicIPProvider) {
 		return ErrInvalid
 	}
 	x := c.Copy

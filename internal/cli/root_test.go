@@ -37,10 +37,10 @@ func TestFreshHelpAndVersion(t *testing.T) {
 	t.Setenv("CHALCHI_LANG", "bad")
 	t.Setenv("CHALCHI_LOG_LEVEL", "bad")
 	code, bare, err := invoke(t.Context())
-	if code != 0 || err != "" || !strings.Contains(bare, "Usage") || !strings.Contains(bare, "config validate") {
+	if code != 0 || err != "" || !strings.Contains(bare, "Usage") || !strings.Contains(bare, "config validate") || !strings.Contains(bare, "network ip") {
 		t.Fatal(code, bare, err)
 	}
-	for _, part := range []string{"completion", "copy", "cleanup", "network", "system", "mobile"} {
+	for _, part := range []string{"completion", "copy", "cleanup", "system", "mobile"} {
 		if strings.Contains(bare, part) {
 			t.Fatalf("unexpected %s in help", part)
 		}
@@ -64,7 +64,7 @@ func TestArgumentFailures(t *testing.T) {
 		{"version", "extra", "--help"}, {"config"}, {"config", "wrong"}, {"config", "validate", "extra"},
 		{"config", "validate", "--config="}, {"config", "validate", "--config"}, {"--log-level", "trace"},
 		{"--lang", ""}, {"--lang", "fr", "--help"}, {"--json"}, {"completion"}, {"__complete", "version"}, {"__completeNoDesc", "version"},
-		{"network", "ip"}, {"copy"}, {"cleanup"}, {"dev", "scan"},
+		{"network", "unknown"}, {"copy"}, {"cleanup"}, {"dev", "scan"},
 	} {
 		code, out, diag := invoke(t.Context(), args...)
 		if code != 2 || out != "" || diag != "Invalid arguments. Run chalchi --help.\n" {

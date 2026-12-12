@@ -23,7 +23,9 @@ func failure(err error) (int, string) {
 		return 2, "invalid_config"
 	case errors.Is(err, errOutput):
 		return 1, "output_failed"
-	default:
+	case errors.Is(err, config.ErrRead):
 		return 1, "config_read_failed"
+	default:
+		return 1, "operation_failed"
 	}
 }

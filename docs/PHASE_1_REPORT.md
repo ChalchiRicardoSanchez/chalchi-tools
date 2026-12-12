@@ -147,3 +147,7 @@ go test ./...
 `feat(cli): implement read-only Phase 1 core with strict YAML, bilingual output and CI`
 
 No commit was made.
+
+## Addendum · 12 December 2026
+
+The owner subsequently validated and accepted the CLI core. Commit `566ff5a` is tagged `v0.1.0`. Both [run 49015429415](https://github.com/ChalchiRicardoSanchez/chalchi-tools/actions/runs/49015429415) and [run 49015806918](https://github.com/ChalchiRicardoSanchez/chalchi-tools/actions/runs/49015806918) passed the macOS and Ubuntu jobs and the Windows compilation job for that commit. This closes the remote CORE-06 evidence gap for Phase 1. The original pre-commit observations above are preserved.

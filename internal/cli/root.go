@@ -10,6 +10,7 @@ import (
 
 	"github.com/ChalchiRicardoSanchez/chalchi-tools/internal/config"
 	"github.com/ChalchiRicardoSanchez/chalchi-tools/internal/logging"
+	"github.com/ChalchiRicardoSanchez/chalchi-tools/internal/network"
 )
 
 const version = "dev"
@@ -25,6 +26,9 @@ type invocation struct {
 	lang, level, path string
 	json              bool
 	action            string
+	networkHelp       bool
+	options           network.Options
+	report            network.Result
 }
 
 func (in *invocation) root() *cobra.Command {
@@ -48,7 +52,7 @@ func (in *invocation) root() *cobra.Command {
 	validate.Flags().BoolVar(&in.json, "json", false, "JSON")
 	validate.Flags().StringVar(&in.path, "config", "", "PATH")
 	group.AddCommand(validate)
-	root.AddCommand(v, group)
+	root.AddCommand(v, group, in.networkCommand())
 	return root
 }
 
@@ -56,10 +60,20 @@ func invalid(*cobra.Command, []string) error { return errUsage }
 
 // Run owns one command tree. No operation or renderer exits the process.
 func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
+	return run(ctx, args, stdout, stderr, network.System())
+}
+
+func run(ctx context.Context, args []string, stdout, stderr io.Writer, engine network.Engine) int {
 	var in invocation
 	cmd, err := in.parse(ctx, args)
-	if err == nil && ctx.Err() == nil && in.action == "validate" {
-		err = in.validate(ctx, cmd)
+	if err == nil && ctx.Err() == nil && (in.action == "validate" || in.isNetwork()) {
+		var settings config.Config
+		settings, err = in.load(ctx, cmd)
+		if err == nil && in.isNetwork() {
+			in.options.Provider = settings.Network.PublicIPProvider
+			in.options.Timeout = settings.Network.Timeout
+			in.report, err = engine.Inspect(ctx, in.options)
+		}
 	}
 	if ctx.Err() != nil {
 		err = ctx.Err()
@@ -70,6 +84,10 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	if err == nil {
 		err = in.writeResult(stdout)
 		if err == nil {
+			if len(in.report.Errors) > 0 {
+				in.networkDiagnostics(stderr)
+				return 1
+			}
 			logging.Success(stderr, in.level)
 			return 0
 		}

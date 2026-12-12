@@ -5,8 +5,8 @@
 - CORE-04: I can diagnose errors privately. AC: allowlisted structured diagnostics on stderr, no paths, secrets, IP addresses, raw values or terminal controls in errors or logs.
 - CORE-05: I can interrupt a command. AC: programmatic cancellation and SIGINT return 130, Unix SIGTERM returns 143, no success on observed cancellation, cleanup precedes exit.
 - CORE-06: I can reproduce verification. AC: isolated tests, strict parser fuzzing, pinned least-privilege CI, macOS/Linux checks and separate Windows compilation, no external service in application tests.
-- NET-01: I can inspect local IP. AC: legacy audit completed, mocked interfaces tested, no HTTP by default.
-- NET-02: I can request public IP. AC: explicit flag, timeout, endpoint documented, failure reported.
+- NET-01: Inspect local IP offline. AC: enumerate synthetic IPv4/IPv6 addresses by interface, normalize mapped and scoped addresses, classify boundaries and exclude loopback by default. No HTTP, DNS or connectivity probe.
+- NET-02: Request one public address. AC: require --public or --all, use the YAML provider and timeout, distinguish cancellation, preserve successful sections on partial failures and return exit 1.
 - COPY-01: I can copy two roots. AC: preserve names and relative paths, sequential copy, SHA-256 matches, originals intact.
 - COPY-02: I can resume. AC: identical files skipped without delay, conflicts untouched, counts accurate.
 - COPY-03: I can recover transient errors. AC: injected create/write/publish failures retry with 1/2/4s waits, stop after three consecutive failed files.
@@ -21,8 +21,8 @@
 - OBS-01: I can export reports/manifests. AC: versioned schema, no secrets, consistent totals.
 - REL-01: I can install a release. AC: tested platform matrix, signed/checksummed artifacts as applicable, installation docs, license approval, no unsupported claims.
 
-- NET-03: I can inspect all interfaces and choose a local interface. AC: named IPv4/IPv6 addresses, loopback filtering, no en0 assumption, clear route-unavailable status; offline by default; --all explicitly includes public lookup.
-- NET-04: I can query public IP safely. AC: HTTPS, documented provider/privacy, bounded response and timeout, validated IP, no IP persisted by default; mock network failures.
+- NET-03: Inspect interfaces. AC: exact local selection, full inventory including loopback, separate up/running state and per-family route candidates, handle missing en0, VPN and virtual interfaces, ambiguous, absent, unavailable and unsupported routes.
+- NET-04: Query safely. AC: strict HTTPS allowlist, TLS verification, environment proxy policy, bounded plain IP of the expected family, no redirects, fallback, retries, persistence or sensitive logs. Cover failures using controlled transports.
 - SYS-02: I can preview each audited cleanup action. AC: all 20 legacy menu capabilities mapped; immutable dry-run, no mutating commands or persistent history during preview.
 - SYS-03: I can manage SDKs and runtimes safely. AC: exact identifiers, active/protected version lists, dependency checks, explicit confirmation; unresolved dependencies block apply until verified.
 - SYS-04: I can inspect and manage local Docker resources. AC: pinned verified local context, reject remote/unknown endpoints, recheck volume associations, typed confirmation even with --yes, no automatic volume removal.

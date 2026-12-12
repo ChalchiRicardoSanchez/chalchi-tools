@@ -1,8 +1,26 @@
 # Chalchi Tools
 
-A macOS-first command-line toolkit for developers. The v0.1.0 scope is a read-only CLI foundation. The intended baseline is macOS 13 or newer. Linux and Windows are future targets.
+A macOS-first command-line toolkit for developers. The v0.2.0 development tree adds network utilities to the read-only CLI core. Independent security review and owner acceptance are pending. The intended baseline is macOS 13 or newer. Linux and Windows are future targets.
 
 The [Phase 1 verification report](docs/PHASE_1_REPORT.md) lists the local checks, limitations and acceptance evidence for CORE-01 through CORE-06.
+
+The [Phase 2 report](docs/PHASE_2_REPORT.md) records local NET-01 through NET-04 evidence and the manual validation checklist.
+
+## Network utilities
+
+Run these offline commands after building the CLI.
+
+```sh
+./chalchi network
+./chalchi network ip
+./chalchi network ip --local --lang es
+./chalchi network interfaces --json
+./chalchi network ip --interface lo0
+```
+
+Bare ip lists non-loopback addresses. Choose an exact name from the full inventory to inspect a single interface. macOS reports default route candidates separately for IPv4 and IPv6. Interface flags and routes cannot establish Internet connectivity.
+
+**Privacy** · Only `./chalchi network ip --public` and `./chalchi network ip --all` send a request to ipify. The latter includes the complete inventory in the local output. The provider sees the egress IP, which may belong to a VPN, NAT or proxy. Protect stdout. A partial result exits 1 and retains the successful data. See [approved HTTPS endpoints and timeout](docs/CONFIGURATION.md) and [proxy policy](docs/SECURITY.md).
 
 ## Local development
 
@@ -23,6 +41,6 @@ Development builds identify themselves as `dev`. Help and version do not load se
 
 Read the [CLI contract](docs/CLI_SPECIFICATION.md), [configuration rules](docs/CONFIGURATION.md), [security policy](docs/SECURITY.md) and [test strategy](docs/TESTING_STRATEGY.md). See [AGENTS.md](AGENTS.md), [architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md) and [stories](docs/stories.md) before contributing.
 
-Copy, diagnostics, network utilities, project and system cleanup, [mobile cleanup](docs/MOBILE_CLEANUP.md) and interactive navigation are future work. The four [historical scripts](scripts/legacy/README.md) are reference material only. Read the [static audit](docs/LEGACY_SCRIPTS_AUDIT.md) before migration. Never run them as application tests.
+Copy, advanced diagnostics, project and system cleanup, [mobile cleanup](docs/MOBILE_CLEANUP.md) and interactive navigation are future work. The four [historical scripts](scripts/legacy/README.md) are reference material only. Read the [static audit](docs/LEGACY_SCRIPTS_AUDIT.md) before migration. Never run them as application tests.
 
 [MIT](LICENSE) © 2026 Ricardo Sánchez Arroyo.

@@ -12,6 +12,7 @@ cleanup:
   require_confirmation: true
 network:
   timeout: 5s
+  public_ip_provider: https://api64.ipify.org
 logging:
   level: info
 

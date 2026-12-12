@@ -1,13 +1,17 @@
 # User stories and acceptance criteria
 - CORE-01: As a user I can run help/version. AC: deterministic output, invalid flags exit 2, no side effects.
 - CORE-02: I can override config. AC: flags override env/user/default; invalid durations rejected; zero accepted.
+- CORE-03: I can use English or Spanish. AC: both catalogs cover help and errors, JSON keys and codes stay identical across languages.
+- CORE-04: I can diagnose errors privately. AC: allowlisted structured diagnostics on stderr, no paths, secrets, IP addresses, raw values or terminal controls in errors or logs.
+- CORE-05: I can interrupt a command. AC: programmatic cancellation and SIGINT return 130, Unix SIGTERM returns 143, no success on observed cancellation, cleanup precedes exit.
+- CORE-06: I can reproduce verification. AC: isolated tests, strict parser fuzzing, pinned least-privilege CI, macOS/Linux checks and separate Windows compilation, no external service in application tests.
 - NET-01: I can inspect local IP. AC: legacy audit completed, mocked interfaces tested, no HTTP by default.
 - NET-02: I can request public IP. AC: explicit flag, timeout, endpoint documented, failure reported.
 - COPY-01: I can copy two roots. AC: preserve names and relative paths, sequential copy, SHA-256 matches, originals intact.
 - COPY-02: I can resume. AC: identical files skipped without delay, conflicts untouched, counts accurate.
 - COPY-03: I can recover transient errors. AC: injected create/write/publish failures retry with 1/2/4s waits, stop after three consecutive failed files.
 - COPY-04: I can verify or preview. AC: no target writes, missing/different files reported and nonzero verification status.
-- COPY-05: I can cancel safely. AC: cleanup only owned temporary files if mount identity still matches, report pending files, exit 130.
+- COPY-05: I can cancel safely. AC: cleanup only owned temporary files if mount identity still matches, report pending files, exit 130 on SIGINT or 143 on Unix SIGTERM.
 - DEV-01: I can scan .NET projects. AC: only project-associated bin/obj candidates; preview sizes and paths; no mutations.
 - DEV-02: I can apply cleanup. AC: explicit apply, confirmation, containment checks, unrelated files retained, errors counted correctly.
 - SYS-01: I can preview macOS cleanup. AC: audit completed, individual rules tested and explicit consent for destructive tasks.
@@ -20,7 +24,7 @@
 - NET-03: I can inspect all interfaces and choose a local interface. AC: named IPv4/IPv6 addresses, loopback filtering, no en0 assumption, clear route-unavailable status; offline by default; --all explicitly includes public lookup.
 - NET-04: I can query public IP safely. AC: HTTPS, documented provider/privacy, bounded response and timeout, validated IP, no IP persisted by default; mock network failures.
 - SYS-02: I can preview each audited cleanup action. AC: all 20 legacy menu capabilities mapped; immutable dry-run, no mutating commands or persistent history during preview.
-- SYS-03: I can manage SDKs and runtimes safely. AC: exact identifiers, active/protected version lists, dependency checks, explicit confirmation; unknown dependencies fail closed or require documented manual checks.
+- SYS-03: I can manage SDKs and runtimes safely. AC: exact identifiers, active/protected version lists, dependency checks, explicit confirmation; unresolved dependencies block apply until verified.
 - SYS-04: I can inspect and manage local Docker resources. AC: pinned verified local context, reject remote/unknown endpoints, recheck volume associations, typed confirmation even with --yes, no automatic volume removal.
 - SYS-05: I can import legacy settings and inspect maintenance results. AC: opt-in import leaves source unchanged; atomic validated config, private history, explicit report export, per-action errors and net free-space delta clearly labeled.
 - SYS-06: I can run quick maintenance. AC: Go/Xcode/Dart tasks each separately approved, process checks, unsupported tools reported; no unattended destructive default.

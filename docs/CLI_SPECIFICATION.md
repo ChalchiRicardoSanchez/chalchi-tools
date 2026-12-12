@@ -1,7 +1,43 @@
-# CLI specification (proposed)
-```
+# CLI specification
+
+## v0.1.0
+
+```text
+chalchi
 chalchi --help
-chalchi version
+chalchi version [--json]
+chalchi config validate [--config PATH] [--json]
+```
+
+Use `--lang en|es` and `--log-level debug|info|warn|error`. English and info are defaults. Bare invocation shows help. Help and version use built-ins and explicit flags only. They ignore user files and environment overrides. The version is `dev` for development builds. All commands are noninteractive. See [configuration](CONFIGURATION.md).
+
+Human results go to stdout. Diagnostics and structured debug logs go to stderr. Errors omit raw input, paths and parser details. Help takes precedence over JSON and always displays human text. JSON mode writes one object on stdout after a recognized request. Invalid syntax before JSON selection can produce only a stderr diagnostic. Stable examples follow.
+
+```json
+{"schema_version":1,"status":"ok","version":"dev"}
+```
+
+```json
+{"schema_version":1,"status":"ok","language":"en","log_level":"info"}
+```
+
+```json
+{"schema_version":1,"status":"error","code":"invalid_config"}
+```
+
+| Exit | Code | Meaning |
+| --- | --- | --- |
+| 0 | — | Success |
+| 1 | `config_read_failed` or `output_failed` | Operational failure, including missing explicit input or a failed output stream |
+| 2 | `invalid_arguments` or `invalid_config` | Invalid usage or settings |
+| 130 | `interrupted` | SIGINT or programmatic context cancellation, including deadlines |
+| 143 | `terminated` | SIGTERM on Unix |
+
+A failed stream may prevent delivery of a result. On non-Unix targets request only the Go interrupt notification where supported. Other signals follow host behavior. Cancellation is cooperative. It cannot interrupt every blocking OS call or guarantee a report after forced termination.
+
+## Future commands
+
+```
 chalchi copy --dest /path/dest /path/source1 /path/source2
 chalchi copy --delay 250ms --retries 3 --dest /path/dest /path/source
 chalchi copy --delay 0 --dest /path/dest /path/source
@@ -16,7 +52,7 @@ chalchi network ip --public
 chalchi cleanup --dry-run
 chalchi system info
 ```
-Cleanup defaults to preview; --apply is required for writes and --yes only bypasses confirmation, not validation. Copy requires confirmation unless explicit --yes, never overwrites different files. --verify-only and --dry-run do not write to target; reject incompatible options. Exit 0 success, 1 operational failure/conflict, 2 invalid usage, 130 interruption. Bare chalchi opens interactive menu when TUI exists; otherwise help. Noninteractive invocations never hang waiting for input. These are planned interfaces, not existing commands.
+Cleanup defaults to preview; --apply is required for writes and --yes only bypasses confirmation, not validation. Copy requires confirmation unless explicit --yes, never overwrites different files. --verify-only and --dry-run do not write to target; reject incompatible options. Use the exit contract above. Conflicts and uncertain outcomes are operational failures. Bare chalchi opens interactive menu when TUI exists; otherwise help. Noninteractive invocations never hang waiting for input. These are planned interfaces, not existing commands.
 
 Additional proposed commands (not implemented):
 ```

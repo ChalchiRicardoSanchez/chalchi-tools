@@ -4,3 +4,16 @@ Never delete sources or overwrite conflicting destinations. Reject overlapping r
 System cleanup: validate actual tool target, ownership, mount and symlink boundaries; refuse root, unknown Docker endpoints and unsafe configuration paths. Dry-run cannot invoke mutating external commands or create persistent history. Never delete Docker volumes automatically; require typed confirmation and recheck associations. Protect active SDK/runtime/device/IDE versions; do not treat missing evidence as permission. Public IP lookup is opt-in HTTPS only; validate responses, set timeout, avoid logging IP by default. Review machine-specific legacy constants before publishing.
 
 Mobile: inspect descendants before selecting a parent build directory; never remove a parent containing protected release/unknown outputs, signing material, source, or unclassified content. No global caches or dependencies by default. Detect active builds and refuse apply when active or safety cannot be established. Protect custom outputs, archives, symlinks, mount boundaries and nested unrelated projects. Separate release consent cannot be bypassed by --yes.
+
+## Phase 1 boundary
+
+Help and version do not read user configuration. Validation reads a bounded regular file and creates no state. Do not probe the network, run external programs, open logs or write history. Convert failures to stable codes and localized text. Log only fixed event names and approved fields. Never include raw parser errors, arguments, YAML, file names, environment values, IPs or command output.
+
+Reject symbolic links in the configuration path, check the opened file identity and reject nonregular inputs. These checks reduce exposure to substitution. They cannot guarantee a consistent snapshot under concurrent writes, detect every mount change or eliminate ancestor races on every OS. Use trusted local directories. OS access timestamps and filesystem-level side effects of a read are outside the CLI's control.
+
+## Future operation gates
+
+- Validate the complete source and target map before copying. Reject overlap in both directions, including writes into a different source. Check containment and identity at use time. A pathname check followed by an ordinary rename leaves a time-of-check/time-of-use race. Require exclusive publication on the actual destination filesystem. Never fall back to replacement. Reconcile uncertain outcomes before retry. Clean up only an identified operation-owned temporary file on the approved mount.
+- Strict preview cannot become apply, invoke a potentially mutating query or create persistent state. Require explicit authorization before implementing any destructive capability. Apply requires a confirmed, revalidated plan. Reject a changed path, mount, project, protected descendant or active-build state. A process snapshot alone cannot guarantee inactivity.
+- Pin the Docker context and recheck endpoint, daemon identity, volume identity and associations. A Unix socket can be forwarded. Uncertain locality blocks the action. Require separate typed approval for volumes.
+- Future configuration writes must validate ownership and ancestors, detect concurrent changes, use private same-directory temporary files, check sync and close, replace only the authorized settings file atomically and report uncertain durability. No persistence is authorized for Phase 1.

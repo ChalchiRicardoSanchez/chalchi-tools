@@ -7,3 +7,11 @@
 - Shared: structured logs, human/JSON output where useful, stable exit statuses, config precedence, cancellation, no secret leakage, English/Spanish UI.
 
 Mobile cleanup: inspect validated Flutter, React Native, Android and iOS projects; enumerate generated build artifacts and APK/AAB/IPA outputs, distinguish debug/release/unknown, preview by default, require explicit apply, protect release and unknown archives by default, preserve source/config/signing files and dependencies. See MOBILE_CLEANUP.md.
+
+## Approved constraints
+
+- The read-only [CLI](CLI_SPECIFICATION.md) uses [schema 1](CONFIGURATION.md), immutable built-in defaults, explicit precedence and separate signal statuses. Begin localization, structured diagnostics, redaction and isolated tests in Phase 1.
+- Safe Copy must validate every source and target relationship, filesystem capabilities and file identities. Use file-level resume, throughput and ETA when measurable, structured per-item outcomes and integrity records. Distinguish uncertain publication from failure. Revalidate after waits. Compare experimental 250ms pacing with zero and 1s on disposable volumes, including verification after remount. Immediate SHA-256 agreement does not guarantee persistence.
+- Developer scans support multiple projects, explicit exclusions, protected descendants and deduplicated estimates. Never infer generated content solely from a directory name.
+- Local network discovery never makes outbound requests. Explicit public requests require a configured HTTPS provider, bounded time and response size, validation, privacy disclosure and no silent fallback.
+- Later diagnostics cover storage, external volumes, CPU, memory, hardware and network capabilities. Distinguish unavailable information from zero. See [deferred decisions](DEFERRED.md).

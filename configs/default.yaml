@@ -15,7 +15,7 @@ network:
 logging:
   level: info
 
-# Proposed system-cleanup policy; no workstation-specific version defaults.
+# Future system cleanup policy. No workstation-specific version defaults.
 system_cleanup:
   threshold_gib: 5
   min_free_gib: 100
@@ -26,7 +26,7 @@ system_cleanup:
   require_active_version_detection: true
   history_retention_days: 30
 
-# Proposed project-local mobile policy
+# Future project-local mobile policy.
 mobile_cleanup:
   protect_release: true
   protect_unknown_archives: true

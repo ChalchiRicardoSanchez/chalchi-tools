@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## Unreleased · v0.1.0
+
+- Add read-only help, version and strict configuration validation with English and Spanish messages, JSON, safe diagnostics and distinct interrupt and termination statuses.
+- Establish isolated tests and pinned CI checks. Record the approved MIT license, architecture and deferred decisions. Preserve all historical scripts.
+
+## Starter history
 - Initial planning and two legacy references. No Go implementation yet.
 
 - Added original mac-cleanup v2.0 and myip references, completed static audit, and expanded network and system-cleanup acceptance criteria. No Go implementation yet.

@@ -33,6 +33,7 @@ Opciones
 	"interface_not_found":          "No se encontró la interfaz.",
 	"interface_enumeration_failed": "No se pudieron enumerar las interfaces de red.",
 	"interface_addresses_failed":   "No se pudieron leer todas las direcciones de interfaz.",
+	"addresses_unavailable":        "Direcciones no disponibles",
 	"public_ip_timeout":            "Se agotó el tiempo para consultar la IP pública.",
 	"public_ip_tls_error":          "Falló la conexión TLS al consultar la IP pública.",
 	"public_ip_redirect":           "Se rechazó la redirección del proveedor de IP pública.",

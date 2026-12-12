@@ -16,3 +16,5 @@ Mobile fixtures: Flutter/RN/native Android/iOS, nested monorepos and flavors, AP
 ## Phase 2 checks
 
 Retain all CORE gates. Exercise synthetic interface/address snapshots and routing messages, HTTP transports and isolated CLI calls. Count transport calls for local, invalid, cancelled and authorized requests. Test IP family and reserved prefix boundaries, proxy and TLS failures, redirects, read limits, partial reports, both languages and unchanged files. Run bounded FuzzPublicIP alongside FuzzConfig. Only the owner performs optional live lookups. See the Phase 2 report for commands and limitations.
+
+The [v0.2.1 checks](PHASE_2_REPORT.md#v021-remediation-addendum) require local loopback listeners. Pin TCP dials to fixtures, verify certificates against test roots and count CONNECT attempts. Use in-memory HTTPS with a virtual clock for cancellation and deadline tests. Run each proxy selection case in a fresh process with a controlled environment and a dialer that records the target and returns before DNS. Assert zero dial attempts for malformed proxies. Capture stdout and stderr separately for both languages, including partial address failures.

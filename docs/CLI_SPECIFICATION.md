@@ -35,7 +35,7 @@ Human results go to stdout. Diagnostics and structured debug logs go to stderr. 
 
 A failed stream may prevent delivery of a result. On non-Unix targets request only the Go interrupt notification where supported. Other signals follow host behavior. Cancellation is cooperative. It cannot interrupt every blocking OS call or guarantee a report after forced termination.
 
-## v0.2.0 · Network utilities
+## v0.2.x · Network utilities
 
 ```text
 chalchi network
@@ -47,13 +47,15 @@ Both leaf commands accept `--json`, `--config PATH`, `--lang en|es` and `--log-l
 
 - Bare ip and --local group all non-loopback addresses by interface. --interface selects one exact nonempty name, including loopback, only in local mode. A missing interface is an operational error.
 - interfaces includes all interfaces, even down, loopback and unnumbered ones. --all requests this inventory plus one public lookup, in that order. --public skips local discovery entirely. See [security](SECURITY.md) before use.
-- A successful empty enumeration is valid. Failures reading individual interface addresses retain available results. Missing route information alone is not a failure.
+- A successful empty enumeration is valid. Failures reading individual interface addresses retain available results. In v0.2.1 human output marks each affected interface with “Addresses unavailable” or “Direcciones no disponibles”. One localized address diagnostic goes to stderr, even if multiple interfaces are affected. Missing route information alone is not a failure.
 
 JSON retains schema_version 1. Successful and partial reports include command (network.ip or network.interfaces) and only the available requested sections. local.interfaces is ordered by index and name. Each entry has name, index, up, running, loopback, point_to_point and addresses (address, prefix_length, family, scope, optional zone). A failed address read marks the entry with address_error and reports interface_addresses_failed. Families are ipv4 and ipv6. Scopes are loopback, link_local, private, shared, global, multicast, unspecified and special. local.routes has ipv4 and ipv6, each with status (resolved, ambiguous, none, unavailable or unsupported), interfaces (general candidates) and scoped_interfaces. Route information is system-wide even when addresses are filtered. public has address and family. Empty lists are arrays.
 
 A resolved family has one general candidate. Ambiguous means several general candidates. None means no applicable general route. Unavailable covers a failed read or inconsistent snapshot. Unsupported means no adapter. Scoped candidates appear separately and cannot establish a general route. Interface up and running flags describe administrative and OS-reported state independently.
 
 A complete result has status ok and exits 0. A partial result has status partial, errors with operation and code, and exits 1. Total failure has status error and code, with per-operation errors when multiple operations failed. Codes include interface_not_found, interface_enumeration_failed, interface_addresses_failed, network_failed, public_ip_timeout, public_ip_tls_error, public_ip_redirect, public_ip_http_error, public_ip_invalid_response, public_ip_response_too_large and public_ip_request_failed. Unexpected operational failures use operation_failed. Existing argument, settings, output and signal codes take precedence. Parent cancellation discards results and stops further work.
+
+For public lookups, a failed TLS handshake or certificate check yields `public_ip_tls_error`. An invalid proxy, refused proxy authentication or ordinary connection failure yields `public_ip_request_failed`. A provider HTTP error after a successful handshake is distinct from both. A lookup deadline yields `public_ip_timeout`. Parent interruption or termination takes precedence.
 
 ## Future commands
 

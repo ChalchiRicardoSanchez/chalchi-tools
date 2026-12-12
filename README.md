@@ -1,10 +1,10 @@
 # Chalchi Tools
 
-A macOS-first command-line toolkit for developers. The v0.2.0 development tree adds network utilities to the read-only CLI core. Independent security review and owner acceptance are pending. The intended baseline is macOS 13 or newer. Linux and Windows are future targets.
+A macOS-first command-line toolkit for developers. The tagged v0.2.0 network utilities received an **APPROVE WITH CONDITIONS** review. The unreleased v0.2.1 patch addresses the five findings. Formal Phase 2 acceptance remains with the owner. The intended baseline is macOS 13 or newer. Linux and Windows are future targets.
 
 The [Phase 1 verification report](docs/PHASE_1_REPORT.md) lists the local checks, limitations and acceptance evidence for CORE-01 through CORE-06.
 
-The [Phase 2 report](docs/PHASE_2_REPORT.md) records local NET-01 through NET-04 evidence and the manual validation checklist.
+The [Phase 2 report](docs/PHASE_2_REPORT.md) preserves the original NET-01 through NET-04 evidence. Its [remediation addendum](docs/PHASE_2_REPORT.md#v021-remediation-addendum) records the fixes, local verification and owner checklist.
 
 ## Network utilities
 

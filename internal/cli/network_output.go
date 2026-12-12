@@ -110,7 +110,7 @@ func (in invocation) writeLocal(b *strings.Builder, local *network.Local) {
 			fmt.Fprintf(b, "  %s  %s/%d  %s\n", familyLabel(a.Family), addr, a.PrefixLength, msg(a.Scope))
 		}
 		if i.AddressError != "" {
-			fmt.Fprintln(b, " ", msg(string(i.AddressError)))
+			fmt.Fprintln(b, " ", msg("addresses_unavailable"))
 		}
 	}
 	fmt.Fprintln(b, msg("routes_title"))

@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased · v0.2.0
+## Unreleased · v0.2.1
+
+- Classify failed TCP TLS handshakes with the existing TLS error code. Keep cancellation, deadlines and certificate verification intact.
+- Reject malformed proxy settings before dialing. Retain the Go proxy and exclusion rules for valid settings.
+- Show an availability label per affected interface and emit one address diagnostic on stderr in English or Spanish.
+- Add offline transport and CLI regression tests and a [remediation addendum](docs/PHASE_2_REPORT.md#v021-remediation-addendum). Owner acceptance is pending.
+
+## v0.2.0 · 2026-12-12
 
 - Add offline network inventory, per-family default routes on macOS and explicit HTTPS public IP lookup with bilingual output and partial results.
 - Extend schema 1 with an optional allowlisted provider. Keep the five-second timeout.

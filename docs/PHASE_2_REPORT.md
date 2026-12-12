@@ -169,3 +169,93 @@ git diff --exit-code 566ff5a -- scripts/legacy docs/ROADMAP.md
 ## 12. Recommended commit message
 
 `feat(network): add offline IP inventory, macOS default routes and opt-in HTTPS public IP lookup`
+
+---
+
+## v0.2.1 remediation addendum
+
+**12 December 2026 · Unreleased working tree · Ready for owner review**
+
+### Decision and scope
+
+The original report above describes the implementation before review. The owner subsequently reported manual validation of the available commands. The independent review of **v0.2.0** at `b792e70` on 12 December 2026 recommended **APPROVE WITH CONDITIONS**. The historical [Actions run 49028325836](https://github.com/ChalchiRicardoSanchez/chalchi-tools/actions/runs/49028325836) and [run 49028354547](https://github.com/ChalchiRicardoSanchez/chalchi-tools/actions/runs/49028354547) passed for that revision. Their results apply only to the original revision.
+
+This patch addresses the two Medium and three Low findings. Local verification passed. **Remote CI for the patch and formal owner acceptance remain pending.** The development binary still reports `dev`. No commit, tag change, push, release or Phase 3 work is part of this patch.
+
+### Findings, root causes and evidence
+
+| Finding | Cause and observed behavior on v0.2.0 | Correction and local result |
+| --- | --- | --- |
+| M-01 · Medium | The transport recognized a few exported TLS error types. Real TCP fatal alerts 40 and 70 and incompatible protocol versions produced `public_ip_request_failed`. | A request-scoped atomic flag records failed [TLSHandshakeDone](https://pkg.go.dev/net/http/httptrace#ClientTrace) events, including failures without an exported error type. All three now produce `public_ip_tls_error`. Typed checks remain for transports without tracing. |
+| M-02 · Medium | Checking scheme and hostname left URL suffixes and some invalid ports unchecked. A proxy URL with a path, query and fragment, its bare equivalent and a port of 65536 each reached the test dialer once. | Validate the entire [proxy setting](SECURITY.md#proxy-syntax-in-v021) before Go selects the route. All three now produce `public_ip_request_failed` with zero dial attempts. No direct retry. |
+| L-01 · Low | Human output reused the general address error for each affected interface, duplicating the stderr diagnostic in both languages. | A localized availability label appears under each affected interface. The command reports one address diagnostic on stderr, retains good addresses and returns 1. JSON retains `address_error`, `errors` and `partial`. |
+| L-02 · Low | The implementation snapshot predated the tag, manual validation and independent review. Current documentation still described that earlier state. | Preserve the original report byte-for-byte above this addendum. The README, changelog and decision record now distinguish the reviewed tag from the pending patch. |
+| L-03 · Low | Mock round trips could not exercise real TCP alerts, TLS negotiation, proxy CONNECT responses or Go's process-wide proxy cache. | Add loopback TCP/TLS fixtures, an HTTPS proxy, subprocesses with controlled proxy variables and virtual-time HTTPS waits. All passed, including race detection. |
+
+### Regression evidence
+
+The following command ran with the new regression tests and unchanged production code before either Medium correction. It exited 1 with the failures above, including both English and Spanish human output checks. Invalid TLS records, untrusted certificates, hostname mismatches and HTTP 503 after a valid handshake already had the expected codes. Running the same command after the fixes exited 0.
+
+```sh
+go test -v -count=1 -run '^(TestTCPHandshakeFailures|TestTLSVerification|TestProxyEnvironment|TestAddressDiagnostics)$' ./internal/network ./internal/cli
+```
+
+- `TestTCPHandshakeFailures` reads a TLS ClientHello on loopback before returning an invalid record or a fatal alert. `TestTLSVerification` uses isolated roots, hostnames and TLS version ranges. An HTTP 503 after successful TLS still yields `public_ip_http_error`.
+- `TestTransportWaits` uses the standard transport, in-memory HTTPS and a virtual clock. It verifies cancellation and timeout separately during the handshake, while waiting for headers and during an incomplete body. A simultaneous handshake failure and deadline also yields `public_ip_timeout`. Parent cancellation discards the report.
+- `TestProxySyntax` accepts 14 examples and rejects 52. All 52 reached the production proxy hook with zero dials. `TestProxyEnvironment` isolates 17 cases in fresh processes, including uppercase and lowercase variables, precedence, exclusions, credentials, bracketed IPv6 and supported schemes. Its dialer records the intended target and stops before DNS or connection.
+- `TestProxyAuthenticationAndRedaction` verifies exactly one CONNECT and no fallback after HTTPS proxy rejection with HTTP 407. A separate proxy hostname mismatch stops before CONNECT. Exact debug-mode JSON and stderr assertions exclude URLs, credentials, server responses and raw TLS errors.
+- `TestAddressDiagnostics` checks stdout and stderr separately in both languages for one or multiple failures, successful neighboring addresses and stable partial JSON.
+
+### Verification on macOS ARM64
+
+Go 1.27.5, local toolchain and cached modules. The application tests ran with `GOPROXY=off`. Only the vulnerability scanner needed external database access. The commands in section 8 apply with five shuffled repetitions and the comparison baseline changed to `v0.2.0`.
+
+| Check | Actual result |
+| --- | --- |
+| `gofmt -l .`, `go mod verify`, `go mod tidy -diff`, `go vet ./...` | Passed. No formatting or module changes required. |
+| `go test -count=1 ./...` and an additional JSON event run | Six packages passed. 43 top-level tests, two fuzz seed suites, zero failures or skips on this host. |
+| `go test -count=1 -cover ./...` | Statement coverage by package was cmd/chalchi 73.3%, cli 96.0%, config 94.6%, i18n 100%, logging 100%, network **91.0%** (previously 88.7%). |
+| `go test -count=1 -race ./...` and `go test -race -shuffle=on -count=5 ./internal/network ./internal/cli` | Passed. No races reported. |
+| `go test -count=5 ./cmd/chalchi -run '^TestUnixSignals$'` | Passed all five repetitions. SIGINT and Unix SIGTERM retain exits 130 and 143. |
+| `FuzzConfig` and `FuzzPublicIP` with `-fuzztime=15s -parallel=2` | Final runs passed with 99,810 and 496,646 executions respectively. No failing inputs. |
+| Builds and smoke checks | Native Darwin ARM64 binary passed version JSON, reference configuration JSON and English/Spanish network help with isolated HOME. Darwin, Linux and Windows AMD64 builds passed. Linux AMD64 network test binary compiled. |
+| `govulncheck -show version -test ./...` | v1.11.0 reported no vulnerabilities. Database updated 2026-12-11 21:51:05 UTC. |
+| Git and preservation | `git diff --check` passed. The four legacy shell scripts match the tagged blobs byte-for-byte. The first 13,920 bytes of this report match the original. The roadmap, default YAML, go.mod and go.sum are unchanged. |
+
+During test development an unused import initially prevented the network tests from compiling. Removing it allowed the pre-fix reproduction above. A separate results-counting command failed after a successful Go run. Parsing the Go JSON events directly confirmed the totals. The final suite passed. No required local check remains unavailable.
+
+### Acceptance and security assessment
+
+| Story | Local result and evidence |
+| --- | --- |
+| CORE-01 | Pass. Read-only subprocess checks, help, version and argument handling. |
+| CORE-02 | Pass. Strict YAML, precedence, duration, policy, path and reference settings tests and bounded configuration fuzzing. |
+| CORE-03 | Pass. Catalog parity, bilingual diagnostics and stable JSON keys and codes. |
+| CORE-04 | Pass. Fixed debug event, escaped names, output errors and redaction of real proxy and TLS failures. |
+| CORE-05 | Pass. Programmatic cancellation, blocked transport waits and repeated Unix signals. |
+| CORE-06 | Pass locally. Reproducible gates and cross-builds passed. Remote checks await submission. |
+| NET-01 | Pass. Synthetic IPv4/IPv6 inventory, normalization, classification and zero unauthorized transport calls in `TestNoOutbound`. |
+| NET-02 | Pass. Explicit authorization, YAML selection, bounded waits, partial results and cancellation precedence. |
+| NET-03 | Pass on Darwin fixtures. Exact filtering, virtual interfaces, routes by family and address-read failures. Non-Darwin adapter compiled only. |
+| NET-04 | Pass. Verified TLS, strict proxy syntax, no fallback, fixed diagnostics, response bounds, classification, redirect refusal and fuzzing. |
+
+The CLI still authorizes public access only through enabled `--public` or `--all`. No application test contacted a live provider. Call counters measured zero unauthorized transport calls and zero dial attempts for rejected proxy settings. These assertions cover the tested paths. They do not constitute a system-wide packet capture.
+
+The engine retains the three exact HTTPS endpoints, normal certificate and hostname verification and one round trip. The trace records one bit per request, without matching or storing raw errors. The proxy check precedes Go's exclusion rules, so a malformed selected proxy fails even when an exclusion would match. No new dependency, persistence, CLI option, configuration key, JSON schema change, exit code or platform was introduced.
+
+### Files in the patch
+
+- Created `internal/network/proxy.go`, `internal/network/proxy_test.go` and `internal/network/transport_test.go`.
+- Modified `internal/network/public.go`, `internal/cli/network_output.go`, `internal/cli/network_test.go`, `internal/i18n/en.go` and `internal/i18n/es.go`.
+- Updated `README.md`, `CHANGELOG.md` and the following files under `docs/` — `CLI_SPECIFICATION.md`, `CONFIGURATION.md`, `DEFERRED.md`, `SECURITY.md`, `TESTING_STRATEGY.md` and this append-only update to `PHASE_2_REPORT.md`.
+
+### Remaining limitations and owner checklist
+
+Native runtime evidence is limited to the current macOS ARM64 host. Cross-builds do not establish runtime support. Loopback and in-memory fixtures do not establish live provider availability, VPN routing, real proxy compatibility or reachability. Go snapshots proxy settings within the process. Use a fresh process when changing them. Requested stdout remains sensitive. Fuzzing is bounded and vulnerability results reflect the database at scan time.
+
+- [ ] Review the diff against `b792e70`, including the three new files, and confirm the [proxy syntax](SECURITY.md#proxy-syntax-in-v021) fits the intended deployment.
+- [ ] Build locally and compare `network ip` and `network ip --local` offline. Check `network interfaces --json` privately and confirm bilingual help and schema 1.
+- [ ] Run the regression command above and `go test -count=1 -v -run '^(TestProxySyntax|TestProxyAuthenticationAndRedaction|TestTransportWaits|TestNoOutbound)$' ./internal/network ./internal/cli`. Verify fixed diagnostics, retained good data, blocked malformed settings and cancellation without sharing a live egress IP.
+- [ ] Review the limitations and verify the CI matrix on the eventual submitted revision. Record the owner's explicit Phase 2 acceptance decision separately.
+
+**Recommended commit message** — `fix(network): classify TLS handshakes, validate proxies and deduplicate address diagnostics`

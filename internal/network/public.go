@@ -8,10 +8,10 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/http/httptrace"
 	"net/netip"
-	"net/url"
-	"os"
 	"strings"
+	"sync/atomic"
 )
 
 const maxBody = 128
@@ -25,36 +25,22 @@ func publicTransport() *http.Transport {
 	}
 }
 
-func environmentProxy(req *http.Request) (*url.URL, error) {
-	// Go can silently discard malformed proxy settings. Fail closed before
-	// delegating proxy selection (including NO_PROXY) to the standard library.
-	raw := os.Getenv("HTTPS_PROXY")
-	if raw == "" {
-		raw = os.Getenv("https_proxy")
-	}
-	if raw != "" {
-		if !strings.Contains(raw, "://") {
-			raw = "http://" + raw
-		}
-		u, err := url.Parse(raw)
-		if err != nil || u.Hostname() == "" {
-			return nil, errors.New("invalid proxy")
-		}
-		switch u.Scheme {
-		case "https", "http", "socks5", "socks5h":
-		default:
-			return nil, errors.New("invalid proxy")
-		}
-	}
-	return http.ProxyFromEnvironment(req)
-}
-
 func (e Engine) public(parent context.Context, o Options) (*Public, Code) {
 	if !ValidProvider(o.Provider) || o.Timeout <= 0 {
 		return nil, RequestFailed
 	}
 	ctx, cancel := context.WithTimeout(parent, o.Timeout)
 	defer cancel()
+	// TCP alerts can have unexported error types. Keep only per-request
+	// handshake evidence. Trace callbacks may outlive RoundTrip on cancellation.
+	var handshakeFailed atomic.Bool
+	ctx = httptrace.WithClientTrace(ctx, &httptrace.ClientTrace{
+		TLSHandshakeDone: func(_ tls.ConnectionState, err error) {
+			if err != nil {
+				handshakeFailed.Store(true)
+			}
+		},
+	})
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, o.Provider, nil)
 	if err != nil {
 		return nil, RequestFailed
@@ -74,7 +60,7 @@ func (e Engine) public(parent context.Context, o Options) (*Public, Code) {
 		defer resp.Body.Close()
 	}
 	if err != nil || ctx.Err() != nil {
-		return nil, transportCode(ctx, err)
+		return nil, transportCode(ctx, err, handshakeFailed.Load())
 	}
 	if resp == nil || resp.Body == nil {
 		return nil, InvalidResponse
@@ -96,12 +82,12 @@ func (e Engine) public(parent context.Context, o Options) (*Public, Code) {
 	}
 	body, err := io.ReadAll(io.LimitReader(resp.Body, maxBody+1))
 	if err != nil || ctx.Err() != nil {
-		return nil, transportCode(ctx, err)
+		return nil, transportCode(ctx, err, false)
 	}
 	return parsePublic(body, o.Provider)
 }
 
-func transportCode(ctx context.Context, err error) Code {
+func transportCode(ctx context.Context, err error, handshakeFailed bool) Code {
 	var timeout net.Error
 	var cert *tls.CertificateVerificationError
 	var record tls.RecordHeaderError
@@ -109,7 +95,7 @@ func transportCode(ctx context.Context, err error) Code {
 	switch {
 	case errors.Is(ctx.Err(), context.DeadlineExceeded), errors.Is(err, context.DeadlineExceeded), errors.As(err, &timeout) && timeout.Timeout():
 		return Timeout
-	case errors.As(err, &cert), errors.As(err, &record), errors.As(err, &alert):
+	case handshakeFailed, errors.As(err, &cert), errors.As(err, &record), errors.As(err, &alert):
 		return TLSFailed
 	default:
 		return RequestFailed

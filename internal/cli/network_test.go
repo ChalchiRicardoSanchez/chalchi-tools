@@ -3,13 +3,18 @@ package cli
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"io"
+	"log"
 	"net"
 	"net/http"
+	"net/http/httptest"
+	"net/url"
 	"os"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -266,5 +271,100 @@ func TestNetworkOutputBoundaries(t *testing.T) {
 	entries, err := os.ReadDir(".")
 	if err != nil || len(entries) != 0 {
 		t.Fatal("unexpected persistence")
+	}
+}
+
+func TestAddressDiagnostics(t *testing.T) {
+	isolated(t)
+	e := fakeNetwork()
+	original := e.Addresses
+	e.Addresses = func(i net.Interface) ([]net.Addr, error) {
+		if i.Index == 1 {
+			return nil, errors.New("private address read failure")
+		}
+		return original(i)
+	}
+	for _, tc := range []struct{ lang, label, diag string }{
+		{"en", "Addresses unavailable", "Could not read all interface addresses."},
+		{"es", "Direcciones no disponibles", "No se pudieron leer todas las direcciones de interfaz."},
+	} {
+		status, out, diag := networkRun(t.Context(), e, "interfaces", "--lang", tc.lang)
+		if status != 1 || diag != tc.diag+"\n" || strings.Contains(out, tc.diag) || strings.Contains(out, "private address read failure") ||
+			strings.Count(out, tc.label) != 1 || !strings.Contains(out, "\n  "+tc.label+"\nif4") || !strings.Contains(out, "10.0.0.42/24") {
+			t.Errorf("%s: expected one stderr diagnostic, a local availability label and the good address", tc.lang)
+		}
+		status, out, diag = networkRun(t.Context(), e, "interfaces", "--lang", tc.lang, "--json")
+		var v networkResponse
+		if err := json.Unmarshal([]byte(out), &v); err != nil {
+			t.Fatal(err)
+		}
+		if status != 1 || diag != tc.diag+"\n" || v.Status != "partial" || v.Local == nil || len(v.Local.Interfaces) != 2 ||
+			v.Local.Interfaces[0].AddressError != network.AddressesFailed || len(v.Errors) != 1 ||
+			v.Errors[0] != (network.Failure{Operation: "local", Code: network.AddressesFailed}) {
+			t.Fatal("changed partial JSON contract")
+		}
+		multiple := e
+		multiple.Addresses = func(net.Interface) ([]net.Addr, error) {
+			return nil, errors.New("private address read failure")
+		}
+		status, out, diag = networkRun(t.Context(), multiple, "interfaces", "--lang", tc.lang)
+		if status != 1 || diag != tc.diag+"\n" || strings.Count(out, tc.label) != 2 || strings.Contains(out, tc.diag) {
+			t.Errorf("%s: expected two labels and one address diagnostic", tc.lang)
+		}
+	}
+}
+
+func TestProxyAuthenticationAndRedaction(t *testing.T) {
+	isolated(t)
+	var connects, dials atomic.Int32
+	proxy := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		connects.Add(1)
+		want := "Basic " + base64.StdEncoding.EncodeToString([]byte("test-user:private-password"))
+		if r.Method != http.MethodConnect || r.Host != "api64.ipify.org:443" || r.Header.Get("Proxy-Authorization") != want {
+			t.Error("unexpected proxy CONNECT")
+		}
+		w.Header().Set("Proxy-Authenticate", `Basic realm="private-realm"`)
+		w.WriteHeader(http.StatusProxyAuthRequired)
+		io.WriteString(w, "private response")
+	}))
+	proxy.Config.ErrorLog = log.New(io.Discard, "", 0)
+	proxy.StartTLS()
+	defer proxy.Close()
+	u, err := url.Parse(proxy.URL)
+	if err != nil {
+		t.Fatal("invalid test proxy")
+	}
+	u.User = url.UserPassword("test-user", "private-password")
+	tr := proxy.Client().Transport.(*http.Transport)
+	tr.Proxy = http.ProxyURL(u)
+	tr.DialContext = func(ctx context.Context, _, addr string) (net.Conn, error) {
+		dials.Add(1)
+		if addr != proxy.Listener.Addr().String() {
+			return nil, errors.New("unexpected dial target")
+		}
+		return (&net.Dialer{}).DialContext(ctx, "tcp", addr)
+	}
+	e := fakeNetwork()
+	e.Transport = tr
+	status, out, diag := networkRun(t.Context(), e, "ip", "--public", "--json", "--log-level", "debug")
+	if dials.Load() != 1 || connects.Load() != 1 {
+		t.Fatal("expected a single HTTPS proxy attempt and no direct fallback")
+	}
+	if status != 1 || out != `{"schema_version":1,"status":"error","command":"network.ip","code":"public_ip_request_failed"}`+"\n" ||
+		diag != "Public IP request failed.\n" {
+		t.Fatal("proxy rejection must produce only the fixed error and diagnostic")
+	}
+
+	// A failed proxy TLS handshake must stop before sending credentials.
+	badTLS := tr.Clone()
+	badTLS.TLSClientConfig.ServerName = "private-name.invalid"
+	e.Transport = badTLS
+	status, out, diag = networkRun(t.Context(), e, "ip", "--public", "--json", "--log-level", "debug")
+	if dials.Load() != 2 || connects.Load() != 1 {
+		t.Fatal("unexpected CONNECT or fallback after proxy TLS failure")
+	}
+	if status != 1 || out != `{"schema_version":1,"status":"error","command":"network.ip","code":"public_ip_tls_error"}`+"\n" ||
+		diag != "TLS connection failed during public IP lookup.\n" {
+		t.Fatal("TLS failure must produce only the fixed error and diagnostic")
 	}
 }

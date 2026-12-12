@@ -1,0 +1,9 @@
+# Requirements
+- Safe Copy: multiple source directories, explicit destination, preserve relative paths and source folder names, sequential copying, SHA-256, temporary file on destination, no automatic overwrite, retry creation/copy/publish, resume by content comparison, preserve modification time, report failures and pending files, cancellation, detect destination changes, dry-run and read-only verification. Skip .DS_Store and AppleDouble by default; disclose metadata not preserved. Default delay 250ms is experimental; allow zero. Three retries after initial attempt, exponential backoff 1/2/4s. Stop after three consecutive failed files. Never delete originals.
+- Developer cleanup: identify actual .NET projects before proposing bin/obj deletion. Preview paths and estimated size, require explicit apply and confirmation, report results. Add ecosystem-specific rules later.
+- System cleanup: preserve the audited menu capabilities; safe preview and opt-in for each target, immutable dry-run, active-version protection, separate high-risk Docker volume consent, explicit legacy configuration import and accurate operation reports.
+- Network: local IPv4/IPv6 and named interfaces offline by default; optional explicit HTTPS public IP lookup with timeout, validation and clear errors. Support route/interface selection without assuming en0.
+- System info: read-only capabilities; unsupported platforms fail clearly.
+- Shared: structured logs, human/JSON output where useful, stable exit statuses, config precedence, cancellation, no secret leakage, English/Spanish UI.
+
+Mobile cleanup: inspect validated Flutter, React Native, Android and iOS projects; enumerate generated build artifacts and APK/AAB/IPA outputs, distinguish debug/release/unknown, preview by default, require explicit apply, protect release and unknown archives by default, preserve source/config/signing files and dependencies. See MOBILE_CLEANUP.md.

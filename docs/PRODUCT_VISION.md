@@ -1,0 +1,2 @@
+# Product vision
+A unified CLI for reliable local file transfers, system maintenance, developer artifact cleanup and network diagnostics. Primary audience: developers on macOS; portable engines where feasible. Origin: a real NTFS transfer of 1,289 photos resumed successfully after intermittent filesystem errors. Success means verified data, predictable cleanup and clear diagnostics, not merely faster execution. No claim to repair disks or guarantee durability. Future Linux/Windows support is capability-based.

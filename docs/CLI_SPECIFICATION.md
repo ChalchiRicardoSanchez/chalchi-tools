@@ -60,11 +60,12 @@ For public lookups, a failed TLS handshake or certificate check yields `public_i
 ## Future commands
 
 ```
-chalchi copy --dest /path/dest /path/source1 /path/source2
-chalchi copy --delay 250ms --retries 3 --dest /path/dest /path/source
-chalchi copy --delay 0 --dest /path/dest /path/source
-chalchi copy --verify-only --dest /path/dest /path/source
-chalchi copy --dry-run --dest /path/dest /path/source
+chalchi copy --source SRC1 --source SRC2 --destination DEST
+chalchi copy --source SRC --destination DEST --delay 250ms --retries 3 --yes
+chalchi copy --source SRC --destination DEST --manifest-out NEW_FILE --yes --json
+chalchi copy --source SRC --destination DEST --dry-run
+chalchi copy --source SRC --destination DEST --verify-only
+chalchi copy --destination DEST --verify-only --manifest-in REFERENCE
 chalchi dev scan --path .
 chalchi dev clean dotnet --path . --dry-run
 chalchi dev clean dotnet --path . --apply
@@ -72,7 +73,7 @@ chalchi dev clean dotnet --path . --apply --yes
 chalchi cleanup --dry-run
 chalchi system info
 ```
-Cleanup defaults to preview; --apply is required for writes and --yes only bypasses confirmation, not validation. Copy requires confirmation unless explicit --yes, never overwrites different files. --verify-only and --dry-run do not write to target; reject incompatible options. Use the exit contract above. Conflicts and uncertain outcomes are operational failures. Bare chalchi opens interactive menu when TUI exists; otherwise help. Noninteractive invocations never hang waiting for input. These are planned interfaces, not existing commands.
+Cleanup defaults to preview; --apply is required for writes and --yes only bypasses confirmation, not validation. The future [Safe Copy contract](SAFE_COPY.md#future-cli-and-read-only-boundary) specifies the mode combinations, confirmation, partial reports and cancellation. Conflicts and uncertain outcomes are operational failures. Bare chalchi opens interactive menu when TUI exists; otherwise help. Noninteractive invocations never hang waiting for input. These are planned interfaces, not existing commands.
 
 Additional proposed commands (not implemented):
 ```

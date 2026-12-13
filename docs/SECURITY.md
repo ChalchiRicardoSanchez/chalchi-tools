@@ -38,3 +38,9 @@ The first nonempty value of `HTTPS_PROXY`, then `https_proxy`, must meet the fol
 - Only an optional literal root slash may follow the authority. Paths, queries, fragments, empty query or fragment delimiters, and malformed escapes are rejected. A proxy root slash does not relax the exact [provider allowlist](CONFIGURATION.md).
 
 An invalid selected proxy fails before dialing or applying exclusions, even with a matching exclusion. For valid settings Go applies `NO_PROXY` or `no_proxy` normally. A proxy connection or authentication failure never triggers a direct retry. Invalid syntax and a rejected CONNECT produce only the fixed request failure. A failed TLS handshake with the proxy or the provider produces the fixed TLS failure. A per-request [handshake callback](https://pkg.go.dev/net/http/httptrace#ClientTrace) records only a failure flag. Parent cancellation and lookup timeouts take precedence.
+
+## Phase 3 filesystem boundary
+
+The [Safe Copy contract](SAFE_COPY.md) governs identity, trust, capability validation, publication, cleanup, cancellation and untrusted manifests. The production package performs observations only. Unknown ACL or driver evidence blocks authorization. Keep identifiers in memory. Never run [image experiments](PHASE_3_LAB.md) under ordinary tests, CI or without separate owner approval.
+
+An omitted security attribute, an empty ACL and explicit ACL absence are distinct. Only positive absence can satisfy the [current ACL check](SAFE_COPY.md#security-evidence). Retained descriptors and repeated name checks cannot defeat arbitrary same-user interference. The [revised laboratory](PHASE_3_LAB.md) remains on hold. Its private approval and commitment must stay outside published reports. Neither can replace current object, driver, isolation or detachment evidence. Preserve uncertain resources.

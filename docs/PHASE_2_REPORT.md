@@ -259,3 +259,7 @@ Native runtime evidence is limited to the current macOS ARM64 host. Cross-builds
 - [ ] Review the limitations and verify the CI matrix on the eventual submitted revision. Record the owner's explicit Phase 2 acceptance decision separately.
 
 **Recommended commit message** — `fix(network): classify TLS handshakes, validate proxies and deduplicate address diagnostics`
+
+## Phase 2 acceptance
+
+The owner accepted `v0.2.1` at `d290184b33c75241154bcf3af05fc0b8839eef9e0ae96b6ee95f52fa68648928`. This closes M-01, M-02 and L-01 through L-03 after the conditional v0.2.0 review. The [main run 49040780005](https://github.com/ChalchiRicardoSanchez/chalchi-tools/actions/runs/49040780005) and [tag run 49040877524](https://github.com/ChalchiRicardoSanchez/chalchi-tools/actions/runs/49040877524) succeeded at that revision, including macOS, Ubuntu and Windows compilation. The pending checklist above records the earlier state. This evidence covers Phase 2 only.

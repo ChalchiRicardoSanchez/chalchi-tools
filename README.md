@@ -1,10 +1,14 @@
 # Chalchi Tools
 
-A macOS-first command-line toolkit for developers. The tagged v0.2.0 network utilities received an **APPROVE WITH CONDITIONS** review. The unreleased v0.2.1 patch addresses the five findings. Formal Phase 2 acceptance remains with the owner. The intended baseline is macOS 13 or newer. Linux and Windows are future targets.
+A macOS-first command-line toolkit for developers. The owner accepted Phase 2 at `v0.2.1`. Phase 3 (Safe Copy, `v0.3.0`) is under development. The intended baseline is macOS 13 or newer. Linux and Windows are future targets.
 
 The [Phase 1 verification report](docs/PHASE_1_REPORT.md) lists the local checks, limitations and acceptance evidence for CORE-01 through CORE-06.
 
-The [Phase 2 report](docs/PHASE_2_REPORT.md) preserves the original NET-01 through NET-04 evidence. Its [remediation addendum](docs/PHASE_2_REPORT.md#v021-remediation-addendum) records the fixes, local verification and owner checklist.
+The [Phase 2 report](docs/PHASE_2_REPORT.md) preserves the original NET-01 through NET-04 evidence. Its [acceptance addendum](docs/PHASE_2_REPORT.md#phase-2-acceptance) records the accepted revision and remote checks.
+
+The [Block A report](docs/PHASE_3_BLOCK_A_REPORT.md) covers the read-only filesystem foundation and isolated experiments. Empirical validation awaits separate authorization. There is no `copy` command or approved write profile.
+
+The [remediation addendum](docs/PHASE_3_BLOCK_A_REPORT.md#engineering-and-laboratory-remediation) records the ten audit findings. Image execution remains on hold pending ACL, device and driver evidence.
 
 ## Network utilities
 
